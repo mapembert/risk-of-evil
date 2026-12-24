@@ -1,0 +1,6 @@
+# player data and the admin key: never commit
+data/
+logs/
+node_modules/
+*.log
+.env

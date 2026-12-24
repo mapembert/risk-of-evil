@@ -1,0 +1,13 @@
+{
+  "name": "risk-of-evil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Risk of Evil: 2D co-op roguelite action platformer for 1-6 players in the browser",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

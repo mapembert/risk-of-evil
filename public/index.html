@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Risk of Evil</title>
+<link rel="icon" href="/revil.ico">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <canvas id="hud"></canvas>
+
+  <!-- ============ title screen + main menu ============ -->
+  <div id="menu" class="screen">
+    <div class="vignette"></div>
+
+    <!-- splash: shown once per visit -->
+    <div id="splash">
+      <h1 class="logo huge"><span class="lo1">RISK OF</span>EVIL</h1>
+      <div class="tag">A CO&#8209;OP DESCENT</div>
+      <div class="press">PRESS ANY KEY</div>
+      <div class="splashfoot">1&ndash;6 players &middot; keyboard, mouse or controller</div>
+    </div>
+
+    <!-- first start: who are you? -->
+    <div id="firstRun" class="hidden">
+      <div class="frbox">
+        <div class="frk">A NEW SINNER ARRIVES</div>
+        <h2>What do they call you?</h2>
+        <input id="firstName" maxlength="14" autocomplete="off" placeholder="Your name" data-nav>
+        <button id="firstGo" class="big" data-nav>Enter the pit &#9656;</button>
+        <div class="desc">Your friends see this name. You can change it later in Settings.</div>
+      </div>
+    </div>
+
+    <!-- main menu -->
+    <div id="title" class="hidden">
+      <div class="tleft">
+        <h1 class="logo"><span class="lo1">RISK OF</span>EVIL</h1>
+        <div class="tag">A CO&#8209;OP DESCENT &middot; 1&ndash;6 SINNERS</div>
+        <nav class="mainnav" id="mainNav">
+          <button class="mi" data-page="play"><span class="mk">&#9656;</span>Play</button>
+          <button class="mi" data-page="heroes"><span class="mk">&#9656;</span>Heroes</button>
+          <button class="mi" data-page="controls"><span class="mk">&#9656;</span>Controls</button>
+          <button class="mi" data-page="howto"><span class="mk">&#9656;</span>How to play</button>
+          <button class="mi" data-page="legacy"><span class="mk">&#9656;</span>Legacy</button>
+          <button class="mi" data-page="records"><span class="mk">&#9656;</span>Records</button>
+          <button class="mi" data-page="music"><span class="mk">&#9656;</span>Soundtrack</button>
+          <button class="mi" data-page="settings"><span class="mk">&#9656;</span>Settings</button>
+        </nav>
+        <div class="profile" id="profile" data-nav>
+          <canvas id="profCv" width="16" height="16"></canvas>
+          <div><div class="pk">PLAYING AS</div><b id="profName">Sinner</b> <span id="profHero" class="desc"></span></div>
+        </div>
+      </div>
+      <div class="hints" id="menuHints"></div>
+    </div>
+  </div>
+
+  <!-- ============ pages (open over the menu, or as pop-ups from the lobby) ============ -->
+  <div id="pane" class="hidden">
+    <div class="phead">
+      <button id="paneBack" class="back" data-nav>&#9666; Back</button>
+      <h2 id="paneTitle">Play</h2>
+      <span class="desc" id="paneHint">Esc / B to go back</span>
+    </div>
+    <div class="pbody">
+
+      <section class="page" data-page="play">
+        <div class="herochip" id="playHero" data-nav title="Change hero">
+          <canvas id="playHeroCv" width="16" height="16"></canvas>
+          <div><div class="pk">YOUR HERO</div><b id="playHeroName"></b><div class="desc" id="playHeroDesc"></div></div>
+          <span class="chg">Change &#9656;</span>
+        </div>
+        <div class="playcards">
+          <div class="pcard">
+            <div class="pk">HOST</div>
+            <h3>Start a new game</h3>
+            <p class="desc">You get a 4-digit room code. Share it, and friends join you in the lobby, where you choose the difficulty.</p>
+            <button id="createBtn" class="big" data-nav>Create room</button>
+          </div>
+          <div class="pcard">
+            <div class="pk">JOIN</div>
+            <h3>Join a friend</h3>
+            <p class="desc">Enter the room code your host gave you.</p>
+            <div class="row"><input id="codeIn" class="code" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="off" data-nav>
+            <button id="joinBtn" class="big" data-nav>Join</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="heroes">
+        <div class="heroes">
+          <div class="classes grid" id="classPick"></div>
+          <div class="herodetail" id="heroDetail">
+            <canvas id="heroBig" width="48" height="48"></canvas>
+            <h3 id="hdName"></h3>
+            <div id="classDesc" class="desc"></div>
+            <div id="hdStats"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="controls">
+        <div id="ctrlMenu" class="ctrlwrap"></div>
+      </section>
+
+      <section class="page" data-page="howto">
+        <div class="howto">
+          <div class="htabs" id="htabs">
+            <button data-tab="basics" data-nav>Basics</button>
+            <button data-tab="loot" data-nav>Loot &amp; weapons</button>
+            <button data-tab="monsters" data-nav>Monsters</button>
+            <button data-tab="gate" data-nav>The Hellgate</button>
+            <button data-tab="pad" data-nav>Controller setup</button>
+          </div>
+          <div class="hbody">
+            <div class="htab" data-tab="basics">
+              <h3>Descend together</h3>
+              <ul>
+                <li>Each stage is a cavern full of monsters and chests. Clear it, beat the boss and go down to the next one.</li>
+                <li>Every hero <b>aims for you</b>: shots lock onto the closest monster in sight. Your job is to dodge and to stack buffs. Hold <b>up/down</b> while using your ability to angle it. <b>Down</b> drops through platforms, and <b>up/down</b> climbs ropes.</li>
+                <li>Loot is personal. What you pick up only powers you, so share chests fairly.</li>
+                <li>Each stage you get <b>Last Stands</b> that save you from death once. Fallen players come back after a short wait.</li>
+                <li><b>Esc</b> / <b>View</b> opens your stats page while you play.</li>
+                <li><b>Cracked walls</b> hide secret rooms. Shoot one a few times or blow it up to find a free cache: pick one of three.</li>
+                <li><b>Ultimate</b> (<b>F</b> / click the right stick): every kill charges it (a boss counts for ten). When the meter on the bottom bar glows, let it loose.</li>
+                <li><b>Ping</b> (<b>T</b> or middle click; <b>D</b> on Arrows; click the left stick) marks the monster you are aiming at, or loot, a chest or a shrine near you, for the whole team.</li>
+                <li>A fallen friend leaves a green circle. <b>Stand on it for 3 seconds</b> to pull them back at half health.</li>
+                <li>The <b>haunted thermometer</b> on the right shows how deep you are. After stage 12 comes the <b>Second Descent</b>: the biomes start again, and each descent adds a curse to the monsters (shown next to the thermometer).</li>
+                <li><b>Shrines</b>: the <b style="color:#ffcf40">Gamble Shrine</b> sells a random item for gold, the <b style="color:#ff3a30">Shrine of Wrath</b> enrages this stage's boss for double loot, and the <b style="color:#c01848">Blood Shrine</b> turns 20% of your health into a reroll of one item.</li>
+                <li>Kills give your hero <b>mastery xp</b>. At 300 xp the hero unlocks an <b>alternate ability</b>; switch it on under <b>Heroes</b>.</li>
+                <li>Every stage hides a glowing <b>lore tablet</b>, sometimes behind a cracked wall. Read all twelve to learn the truth below. Your journal, achievements and skins are under <b>Legacy</b>.</li>
+              </ul>
+            </div>
+            <div class="htab" data-tab="loot">
+              <h3>Loot &amp; weapons</h3>
+              <ul>
+                <li>Chests spill their loot on the ground. Stand on it to read what it is, then <b>open / take</b>, or leave it for a teammate.</li>
+                <li><b style="color:#ffcf40">Gilded chests</b> cost gold and offer three items: you keep <b>one</b>, and the others vanish.</li>
+                <li>Look for the <b>Heirloom Rune</b> (powers up your hero's own weapon) and the <b>Power Sigil</b> (faster, stronger ability; the Tinker gets an extra turret).</li>
+                <li><b>Drones</b> are equipment that follow you around: the <b>Mender Wisp</b> heals, the <b>Gun Drone</b> shoots, and the <b>Magpie</b> pecks and brings in extra gold. Use the equipment to overdrive them.</li>
+                <li>Your hero always keeps their own weapon. A looted gun goes into a <b>second slot</b>, and <b>switch gun</b> (or the mouse wheel) flips between them.</li>
+                <li>Take the same gun again to upgrade it to <b>Mk II&ndash;V</b>: more damage and range, and from Mk III shots pierce.</li>
+                <li>Items stack, so the more you carry the stronger the effect.</li>
+                <li>Purple <b style="color:#c080ff">relic altars</b> take 30% of your health for a <b>relic</b>, a big power with a real cost.</li>
+              </ul>
+            </div>
+            <div class="htab" data-tab="monsters">
+              <h3>Know your enemy</h3>
+              <ul>
+                <li>Colour shows threat: <b style="color:#5fd35f">green</b> weak &rarr; <b style="color:#f0d030">yellow</b> &rarr; <b style="color:#ff3a30">red</b> &rarr; <b style="color:#c050ff">purple</b> deadliest.</li>
+                <li>Later on, <b style="color:#60b8ff">elites</b> carry modifiers, shown as coloured pips over their heads. The nearest one's are listed at the top left.</li>
+                <li><b>Bulwarks</b> block shots from the front, so hit them from behind or with explosions.</li>
+                <li><b>Shamans</b> heal other monsters, so kill them first.</li>
+                <li><b>Leapers</b> and <b>Wraiths</b> flash just before they lunge.</li>
+                <li>The dead lie where they fall for about 30 seconds. A <b style="color:#60ff9a">Gravecaller's Bell</b> raises them to fight for you.</li>
+              </ul>
+            </div>
+            <div class="htab" data-tab="gate">
+              <h3>The Hellgate</h3>
+              <ul>
+                <li>Kill every monster and the <b>Hellgate</b> stirs.</li>
+                <li>Wake it and the big bad comes through at once, with a <b>90-second horde</b> behind it.</li>
+                <li>Survive the horde and slay the boss to open the way down.</li>
+                <li>Chests are optional, so loot them <i>before</i> you wake the gate.</li>
+              </ul>
+              <h3>The Long Hall and the Shaft</h3>
+              <ul>
+                <li>The first stage, and every third stage after it, is a corridor in place of a cavern: the <b>Long Hall</b> runs sideways and the <b>Shaft</b> drops straight down.</li>
+                <li>Iron bars block the way. Clear a section and the bars rise. When the first player goes through, the bars fall again in <b>10 seconds</b>. Anyone left behind is dragged through.</li>
+                <li>There is no going back. A boss waits in the last chamber, and slaying it opens the way down.</li>
+              </ul>
+            </div>
+            <div class="htab" data-tab="pad" id="padHelp">
+              <h3>Controller not working?</h3>
+              <p><b>Easiest:</b> open the game through an <b>https://</b> address (the host's Cloudflare link) or <b>http://localhost</b> on the host PC. Controllers work there with no setup.</p>
+              <p>On a plain <b>http://</b> Wi-Fi address like <b class="padOrigin">http://192.168.0.29:3000</b>, Chrome and Edge hide controllers for security. To allow it for this game only:</p>
+              <ol>
+                <li>Open a new tab and go to <b>chrome://flags/#unsafely-treat-insecure-origin-as-secure</b> (in Edge: <b>edge://flags/#unsafely-treat-insecure-origin-as-secure</b>). Copy and paste it, because the browser won't open it from a link.</li>
+                <li>In the text box, type <b class="padOrigin">http://192.168.0.29:3000</b> exactly, including the <b>:3000</b>.</li>
+                <li>Change the dropdown from <i>Disabled</i> to <b>Enabled</b>, then click <b>Relaunch</b>.</li>
+                <li>Come back, click the page once, then press <b>A</b>. The bar at the bottom left turns green.</li>
+              </ol>
+              <p><b>Still nothing?</b> Connect the controller <i>before</i> opening the page, and close Steam, which can grab it. Xbox-style controllers are tested.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="legacy">
+        <p class="desc">What outlives a run: skins earned through achievements, and the journal pieced together from the lore tablets hidden one per stage (some behind cracked walls).</p>
+        <div id="legacy" class="legacy"></div>
+      </section>
+
+      <section class="page" data-page="records">
+        <p class="desc">Every run you finish is written down by the server: your run history with damage per stage, and the Hall of Fame for everyone who plays here.</p>
+        <div id="records" class="records"></div>
+      </section>
+      <section class="page" data-page="music">
+        <p class="desc">Every piece of music in the game. Pick a track to play it; it loops until you pick another or leave this page. Each stage has its own melody, so the stage list goes on forever; here are the first six.</p>
+        <div id="juke" class="juke"></div>
+      </section>
+      <section class="page" data-page="settings">
+        <div class="settings">
+          <label class="srow"><span>Name</span><input id="name" maxlength="14" autocomplete="off" data-nav></label>
+          <div class="srow"><span>Music</span><button id="setMusic" class="tog" data-nav></button><span class="desc">N in game</span></div>
+          <div class="srow"><span>Sound effects</span><button id="setSound" class="tog" data-nav></button><span class="desc">M in game</span></div>
+          <div class="srow"><span>Volume</span><input id="setVol" type="range" min="0" max="100" step="5" data-nav><b id="setVolV"></b></div>
+          <div class="srow"><span>Dynamic lighting</span><button id="setLight" class="tog" data-nav></button><span class="desc">G in game</span></div>
+          <div class="srow"><span>Retro CRT filter</span><button id="setCrt" class="tog" data-nav></button><span class="desc">F8 in game</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ lobby ============ -->
+  <div id="lobby" class="screen hidden">
+    <div class="vignette"></div>
+    <div class="lobbywrap">
+      <div class="ltop">
+        <button id="leaveBtn" class="back" data-nav>&#9666; Leave</button>
+        <div class="lcode"><div class="pk">ROOM CODE</div><div id="roomCode" class="roomcode">----</div></div>
+        <div class="lbtns"><button id="lobCtrl" data-nav>Controls</button><button id="lobHelp" data-nav>How to play</button></div>
+      </div>
+      <div id="shareInfo" class="desc share"></div>
+      <div class="lgrid">
+        <div class="lcol">
+          <div class="pk">SINNERS</div>
+          <ul id="playerList" class="plist"></ul>
+        </div>
+        <div class="lcol">
+          <div class="pk">DIFFICULTY</div>
+          <div class="modes" id="modePick"></div>
+          <div id="modeDesc" class="desc"></div>
+        </div>
+      </div>
+      <div class="lbottom">
+        <div class="lhero">
+          <div class="pk">YOUR HERO</div>
+          <div class="classes strip" id="classPick2"></div>
+          <div id="classDesc2" class="desc"></div>
+        </div>
+        <div class="lgo">
+          <button id="resumeBtn" class="big go hidden" data-nav>Resume &#9654;</button>
+          <span id="resumeTxt" class="desc hidden"></span>
+          <button id="startBtn" class="big go" data-nav>Descend &#9660;</button>
+          <span id="waitTxt" class="desc">Waiting for the host to start&hellip;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Malgrath's splash: the world freezes (blurred behind) while he speaks from one side of the screen -->
+  <div id="ksplash" class="hidden">
+    <div class="ksVeil"></div>
+    <div class="ksCard">
+      <div class="ksArt"><canvas id="ksPortrait" width="216" height="288"></canvas></div>
+      <div class="ksText">
+        <div class="ksName" id="ksName">MALGRATH</div>
+        <div class="ksTitle" id="ksTitle">Knight of the Ninth Gate</div>
+        <p class="ksLine" id="ksLine"></p>
+        <div class="ksFoot"><span id="ksFoot"></span><span class="ksPaused">THE WORLD WAITS</span></div>
+        <div class="ksGoRow"><button id="ksGo" class="ksGo">Continue &#9654;</button><span id="ksWait" class="ksWait"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stats" class="panel stats hidden">
+    <div class="stitle">STATS <span class="pausedTag">PAUSED</span> <span id="statsDesc" class="desc">Esc / View to close. The game keeps running!</span></div>
+    <div id="statsBody"></div>
+    <details class="padbox"><summary>Controls</summary><div id="ctrlStats"></div></details>
+  </div>
+  <div id="over" class="panel hidden">
+    <h1 class="logo small">SENTENCED</h1>
+    <div id="overSub" class="sub"></div>
+    <table id="results"></table>
+    <div id="awards" class="awards"></div>
+    <div class="row"><button id="backBtn" class="big" data-nav>Back to lobby</button></div>
+  </div>
+
+  <div id="toast"></div>
+  <div id="padStatus"></div>
+
+  <script src="shared.js"></script>
+  <script src="sprites.js"></script>
+  <script src="audio.js"></script>
+  <script src="controls.js"></script>
+  <script src="client.js"></script>
+  <script src="hazards.js"></script>
+  <script src="dead.js"></script>
+  <script src="candy.js"></script>
+  <script src="balance.js"></script>
+  <script src="codex.js"></script>
+  <script src="jukebox.js"></script>
+  <script src="legacy.js"></script>
+  <script src="profile.js"></script>
+  <script src="depths.js"></script>
+  <script src="touch.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>
