@@ -1,0 +1,28 @@
+const { Game } = require('../../game.js');
+const S = require('../../public/shared.js');
+const room = { sendTo() {}, broadcast() {}, endGame() {} };
+const g = new Game(room, [{ id: 1, name: 'A', cls: 'gunner' }], 1), A = g.players.get(1);
+const hero = S.CLASSES.gunner.gun, loot = S.GUN_KEYS.filter((k) => !S.GUNS[k].cls);
+let ok = 0, n = 0; const chk = (c, m) => { n++; if (c) ok++; console.log((c ? 'PASS ' : 'FAIL ') + m); };
+const take = (key, mk = 1) => { const k = { id: g.id(), type: 'g', key, x: 0, y: 0, mk }; g.pickups.push(k); g.takePickup(A, k); };
+const snap = () => { const s = g.snapshot ? g.snapshot() : null; return s && s.p ? s.p.find((p) => p[0] === 1) : null; };
+chk(g.curGun(A) === hero, 'starts with hero gun ' + hero);
+g.onSwap(1); chk(g.curGun(A) === hero, 'switch with empty slot does nothing');
+take(loot[0]); chk(g.curGun(A) === loot[0] && A.gun === loot[0], 'loot gun goes to slot 2 and is equipped');
+g.onSwap(1); chk(g.curGun(A) === hero, 'switch back to hero gun');
+take(hero); chk(A.heroMk === 2 && g.curGun(A) === hero, 'hero gun copy upgrades hero Mk II');
+take(loot[0]); chk(A.gunMk === 2 && g.curGun(A) === loot[0], 'same loot gun upgrades it to Mk II and equips it');
+chk(g.mkOf(A) === 2, 'mk follows active slot');
+const before = g.pickups.length; take(loot[1]);
+chk(A.gun === loot[1] && A.gunMk === 1 && g.pickups.some((k) => k.key === loot[0] && k.mk === 2), 'new loot gun replaces slot 2, old one dropped with its Mk');
+g.onSwap(1); chk(g.curGun(A) === hero && A.heroMk === 2, 'hero gun never lost, still Mk II');
+const ks = Object.keys(g).filter((k) => typeof g[k] === 'function');
+const sn = (typeof g.snap === 'function' ? g.snap(true) : null) || (typeof g.makeSnap === 'function' ? g.makeSnap(true) : null);
+console.log('snapshot fn:', Object.getOwnPropertyNames(Object.getPrototypeOf(g)).filter((k) => /snap/i.test(k)).join(','));
+console.log(ok + '/' + n);
+{ const p = g.snapshot(true).p.find((q) => q[0] === 1);
+  console.log('snap tail', p.slice(12)); 
+  chk(S.GUN_KEYS[p[12]] === hero && p[13] === 2 && S.GUN_KEYS[p[15]] === loot[1] && p[16] === 1, 'snapshot: active hero Mk2, other slot loot Mk1');
+  g.onSwap(1); const q = g.snapshot(true).p.find((r) => r[0] === 1);
+  chk(S.GUN_KEYS[q[12]] === loot[1] && S.GUN_KEYS[q[15]] === hero && q[16] === 2, 'snapshot after switch: other slot is hero Mk2');
+  console.log(ok + '/' + n); }
